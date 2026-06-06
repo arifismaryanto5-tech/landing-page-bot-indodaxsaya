@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Indodax Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --bg2:#13161e; --bg3:#1a1d28; --bg4:#1f2333;
+  --bdr:rgba(255,255,255,0.07); --bdr2:rgba(255,255,255,0.13);
+  --tx:#e8eaf0; --tx2:#8b8fa8; --tx3:#555870;
+  --green:#00c87a; --green-bg:rgba(0,200,122,0.1);
+  --red:#ff4b6e;   --red-bg:rgba(255,75,110,0.1);
+  --amber:#ffb547; --amber-bg:rgba(255,181,71,0.1);
+  --blue:#4d9fff;
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --r:10px; --r2:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:14px;line-height:1.5;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.app{max-width:600px;margin:0 auto;padding:16px 14px 60px}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:8px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:18px;height:18px}
+.logo-text{font-size:16px;font-weight:600;letter-spacing:-.3px;white-space:nowrap}
+.logo-sub{font-size:10px;color:var(--tx3);font-family:var(--mono)}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.status-badge{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;border:1px solid var(--bdr2);background:var(--bg2);font-size:11px;font-family:var(--mono);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--tx3);transition:background .3s;flex-shrink:0}
+.dot.live{background:var(--green);box-shadow:0 0 6px rgba(0,255,149,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-rf{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx);padding:7px 12px;border-radius:var(--r);font-family:var(--sans);font-size:13px;cursor:pointer;white-space:nowrap;transition:opacity .15s;-webkit-appearance:none}
+.btn-rf:active{opacity:.7}
+.btn-rf:disabled{opacity:.4}
+.btn-rf svg{width:14px;height:14px;flex-shrink:0}
+.spin{animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── TABS NAVIGASI ── */
+.nav-tabs{display:flex;gap:0;margin-bottom:16px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:3px}
+.nav-tab{flex:1;text-align:center;padding:7px 6px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;color:var(--tx3);transition:all .15s}
+.nav-tab.active{background:var(--bg4);color:var(--tx);border:1px solid var(--bdr2)}
+
+/* ── PAGE ── */
+.page{display:none}.page.active{display:block}
+
+/* ── AUTO ROW ── */
+.auto-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 14px;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r)}
+.auto-left{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2)}
+.toggle{width:38px;height:22px;background:var(--bg4);border:1px solid var(--bdr2);border-radius:11px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green);border-color:var(--green)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}
+.toggle.on::after{left:18px}
+.cdwn{font-family:var(--mono);font-size:11px;color:var(--tx3)}
+
+/* ── PAIR TABS ── */
+.pair-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:14px;padding-bottom:2px}
+.pair-wrap::-webkit-scrollbar{display:none}
+.pair-tabs{display:flex;gap:6px;width:max-content}
+.ptab{padding:7px 16px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg2);color:var(--tx2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:var(--sans);-webkit-appearance:none}
+.ptab.active{background:var(--bg4);border-color:var(--bdr2);color:var(--tx)}
+
+/* ── METRICS ── */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mc{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px}
+.mc-label{font-size:10px;color:var(--tx3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.mc-val{font-size:18px;font-weight:600;font-family:var(--mono);line-height:1.2}
+.mc-sub{font-size:10px;color:var(--tx3);margin-top:3px;font-family:var(--mono)}
+.up{color:var(--green)}.dn{color:var(--red)}.neu{color:var(--amber)}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r2);padding:16px;margin-bottom:10px}
+.card-head{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.card-head-ts{font-size:10px;color:var(--tx3);font-family:var(--mono);text-transform:none;letter-spacing:0}
+
+/* ── SIGNAL ── */
+.signal-block{display:flex;align-items:center;gap:16px}
+.sig-ring{width:90px;height:90px;min-width:90px;border-radius:50%;border:3px solid var(--bdr);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .4s,background .4s}
+.sig-ring.buy{border-color:var(--green);background:var(--green-bg)}
+.sig-ring.sell{border-color:var(--red);background:var(--red-bg)}
+.sig-ring.hold{border-color:var(--amber);background:var(--amber-bg)}
+.sig-name{font-size:20px;font-weight:700;font-family:var(--mono)}
+.sig-name.buy{color:var(--green)}.sig-name.sell{color:var(--red)}.sig-name.hold{color:var(--amber)}
+.sig-conf{font-size:10px;color:var(--tx3);font-family:var(--mono);margin-top:1px}
+.sig-detail{flex:1;min-width:0}
+.sig-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.sig-row:last-child{border:none}
+.sig-row-k{color:var(--tx3)}.sig-row-v{font-family:var(--mono);font-weight:500;text-align:right}
+.conf-bar-wrap{height:3px;background:var(--bg4);border-radius:2px;margin:10px 0 4px}
+.conf-bar{height:100%;border-radius:2px;transition:width .6s,background .4s}
+
+/* ── BUY/SELL ACTION BUTTONS ── */
+.action-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.btn-buy{background:var(--green-bg);border:1.5px solid var(--green);color:var(--green);padding:12px;border-radius:var(--r);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-appearance:none}
+.btn-buy:active{opacity:.7;transform:scale(.97)}
+.btn-buy:disabled{opacity:.3;cursor:not-allowed}
+.btn-sell{background:var(--red-bg);border:1.5px solid var(--red);color:var(--red);padding:12px;border-radius:var(--r);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;-webkit-appearance:none}
+.btn-sell:active{opacity:.7;transform:scale(.97)}
+.btn-sell:disabled{opacity:.3;cursor:not-allowed}
+
+/* ── INPUT MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r2) var(--r2) 0 0;padding:20px;width:100%;max-width:600px}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--tx3);margin-bottom:16px}
+.modal-input{width:100%;background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx);padding:10px 14px;border-radius:var(--r);font-family:var(--mono);font-size:16px;margin-bottom:12px;-webkit-appearance:none}
+.modal-input:focus{outline:none;border-color:var(--green)}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-cancel{background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx2);padding:11px;border-radius:var(--r);font-family:var(--sans);font-size:14px;cursor:pointer;-webkit-appearance:none}
+.modal-confirm{background:var(--green-bg);border:1.5px solid var(--green);color:var(--green);padding:11px;border-radius:var(--r);font-family:var(--sans);font-size:14px;font-weight:600;cursor:pointer;-webkit-appearance:none}
+.modal-confirm.sell{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg4);border:1px solid var(--bdr2);color:var(--tx);padding:10px 18px;border-radius:20px;font-size:13px;font-family:var(--mono);z-index:200;transition:transform .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── INDICATORS ── */
+.ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ind{background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 8px;text-align:center}
+.ind-name{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.ind-val{font-size:14px;font-weight:600;font-family:var(--mono)}
+.ind-sub{font-size:9px;color:var(--tx3);margin-top:2px}
+.rsi-track{height:3px;background:var(--bg4);border-radius:2px;margin-top:5px;overflow:hidden}
+.rsi-fill{height:100%;border-radius:2px;transition:width .6s}
+
+/* ── CHART ── */
+.chart-wrap{position:relative;height:150px;margin-top:4px}
+canvas{width:100%;height:100%;display:block}
+
+/* ── REASONS ── */
+.reasons{display:flex;flex-direction:column;gap:5px}
+.reason-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--tx2);padding:7px 10px;background:var(--bg3);border-radius:7px;border-left:2px solid var(--bdr2)}
+.reason-item.pos{border-left-color:var(--green)}.reason-item.neg{border-left-color:var(--red)}.reason-item.neu{border-left-color:var(--amber)}
+.reason-icon{font-size:11px;flex-shrink:0;margin-top:1px}
+
+/* ── LOG ── */
+.log-box{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 12px;font-family:var(--mono);font-size:10px;max-height:110px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.log-line{padding:2px 0;color:var(--tx3)}.log-line.ok{color:var(--green)}.log-line.err{color:var(--red)}.log-line.sig{color:var(--amber)}
+.log-ts{color:var(--tx3);margin-right:6px}
+.disc{font-size:11px;color:var(--tx3);background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:12px;line-height:1.6}
+.err-banner{display:none;background:var(--red-bg);border:1px solid var(--red);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:12px;color:var(--red);line-height:1.6}
+.err-banner.show{display:block}
+
+/* ── PORTOFOLIO ── */
+.porto-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.porto-main{grid-column:1/-1;background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r2);padding:16px}
+.porto-title{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.porto-total{font-size:28px;font-weight:700;font-family:var(--mono)}
+.porto-pnl{font-size:13px;font-family:var(--mono);margin-top:4px}
+.porto-mc{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 14px}
+.porto-mc-label{font-size:10px;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.porto-mc-val{font-size:16px;font-weight:600;font-family:var(--mono)}
+
+.position-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r2);padding:14px;margin-bottom:8px}
+.pos-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.pos-coin{font-size:15px;font-weight:600}
+.pos-date{font-size:10px;color:var(--tx3);font-family:var(--mono);margin-top:2px}
+.pos-badge{font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;font-family:var(--mono)}
+.pos-badge.open{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.pos-badge.profit{background:var(--green-bg);color:var(--green);border:1px solid var(--green)}
+.pos-badge.loss{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.pos-badge.closed{background:var(--bg3);color:var(--tx3);border:1px solid var(--bdr2)}
+.pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.pos-item{background:var(--bg3);border-radius:7px;padding:8px 10px}
+.pos-item-label{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px}
+.pos-item-val{font-size:13px;font-weight:600;font-family:var(--mono)}
+.pos-pnl-bar{height:4px;background:var(--bg4);border-radius:2px;margin:8px 0;overflow:hidden}
+.pos-pnl-fill{height:100%;border-radius:2px;transition:width .6s}
+.btn-close-pos{width:100%;background:var(--red-bg);border:1px solid var(--red);color:var(--red);padding:9px;border-radius:var(--r);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;-webkit-appearance:none}
+.btn-close-pos:active{opacity:.7}
+
+.sell-rec{background:var(--green-bg);border:1px solid var(--green);border-radius:var(--r);padding:10px 12px;margin-top:8px;font-size:12px;color:var(--green);line-height:1.6;display:none}
+.sell-rec.show{display:block}
+
+.no-pos{text-align:center;padding:32px 16px;color:var(--tx3);font-size:13px}
+.no-pos-icon{font-size:32px;margin-bottom:8px}
+
+.history-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+.history-item:last-child{border:none}
+.history-left .h-coin{font-weight:600;font-size:13px}
+.history-left .h-date{color:var(--tx3);font-size:10px;font-family:var(--mono);margin-top:1px}
+.history-right{text-align:right;font-family:var(--mono)}
+.history-right .h-pnl{font-weight:600;font-size:13px}
+.history-right .h-detail{color:var(--tx3);font-size:10px;margin-top:1px}
+
+.modal-input-label{font-size:11px;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.modal-balance{font-size:11px;color:var(--tx3);text-align:right;margin-top:-8px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0d0f14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">Indodax Bot</div>
+        <div class="logo-sub">simulasi trading</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="status-badge"><span class="dot" id="liveDot"></span><span id="statusText">Offline</span></div>
+      <button class="btn-rf" id="refBtn" onclick="loadData()">
+        <svg id="refIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" id="navSignal" onclick="switchPage('signal')">📊 Sinyal</div>
+    <div class="nav-tab" id="navPorto" onclick="switchPage('porto')">💼 Portofolio</div>
+    <div class="nav-tab" id="navHistory" onclick="switchPage('history')">📋 Riwayat</div>
+  </div>
+
+  <!-- ═══════════ PAGE: SINYAL ═══════════ -->
+  <div class="page active" id="pageSignal">
+
+    <div class="auto-row">
+      <div class="auto-left">
+        <div class="toggle" id="autoToggle" onclick="toggleAuto()"></div>
+        <span>Auto-refresh</span>
+        <span class="cdwn" id="cdwn"></span>
+      </div>
+      <span id="lastUpdate" style="font-size:10px;color:var(--tx3);font-family:var(--mono)">Belum diperbarui</span>
+    </div>
+
+    <div class="err-banner" id="errBanner"></div>
+
+    <div class="pair-wrap"><div class="pair-tabs" id="pairTabs"></div></div>
+
+    <div class="metrics">
+      <div class="mc"><div class="mc-label">Harga (IDR)</div><div class="mc-val" id="mHarga">—</div><div class="mc-sub" id="mHargaSub">—</div></div>
+      <div class="mc"><div class="mc-label">Spread</div><div class="mc-val" id="mSpread">—</div><div class="mc-sub">Bid / Ask</div></div>
+      <div class="mc"><div class="mc-label">Tertinggi 24j</div><div class="mc-val up" id="mHigh">—</div><div class="mc-sub">High</div></div>
+      <div class="mc"><div class="mc-label">Terendah 24j</div><div class="mc-val dn" id="mLow">—</div><div class="mc-sub">Low</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span>Sinyal Trading</span>
+        <span class="card-head-ts" id="sigTime">—</span>
+      </div>
+      <div class="signal-block">
+        <div class="sig-ring" id="sigRing">
+          <span class="sig-name" id="sigName">—</span>
+          <span class="sig-conf" id="sigConf"></span>
+        </div>
+        <div class="sig-detail">
+          <div class="conf-bar-wrap"><div class="conf-bar" id="confBar" style="width:0%;background:var(--tx3)"></div></div>
+          <div id="sigRows"><div class="sig-row"><span class="sig-row-k" style="font-size:11px">Pilih koin & klik Refresh</span></div></div>
+        </div>
+      </div>
+      <!-- TOMBOL BUY / SELL SIMULASI -->
+      <div class="action-btns">
+        <button class="btn-buy" id="btnBuy" onclick="openBuyModal()" disabled>🟢 Beli (Simulasi)</button>
+        <button class="btn-sell" id="btnSell" onclick="openSellModal()" disabled>🔴 Jual (Simulasi)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span>Indikator Teknikal</span></div>
+      <div class="ind-grid">
+        <div class="ind"><div class="ind-name">RSI 14</div><div class="ind-val" id="iRsi">—</div><div class="ind-sub" id="iRsiS">—</div><div class="rsi-track"><div class="rsi-fill" id="rsiBar" style="width:0%"></div></div></div>
+        <div class="ind"><div class="ind-name">MA 7</div><div class="ind-val" id="iMa7">—</div><div class="ind-sub" id="iMa7S">—</div></div>
+        <div class="ind"><div class="ind-name">MA 25</div><div class="ind-val" id="iMa25">—</div><div class="ind-sub" id="iMa25S">—</div></div>
+        <div class="ind"><div class="ind-name">MACD</div><div class="ind-val" id="iMacd">—</div><div class="ind-sub" id="iMacdS">—</div></div>
+        <div class="ind"><div class="ind-name">BB Upper</div><div class="ind-val" id="iBbu">—</div><div class="ind-sub">Resistance</div></div>
+        <div class="ind"><div class="ind-name">BB Lower</div><div class="ind-val" id="iBbl">—</div><div class="ind-sub">Support</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span>Grafik 50 Trades Terakhir</span><span class="card-head-ts" id="chartInfo">—</span></div>
+      <div class="chart-wrap"><canvas id="priceChart"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span>Alasan Sinyal</span></div>
+      <div class="reasons" id="reasonsList"><div style="color:var(--tx3);font-size:12px">Belum ada data.</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span>Activity Log</span><span id="logCount" class="card-head-ts"></span></div>
+      <div class="log-box" id="logBox"><div class="log-line">[sistem] Siap. Pilih koin lalu klik Refresh.</div></div>
+    </div>
+
+    <div class="disc">⚠️ <strong>Simulasi saja</strong> — tidak ada uang asli yang digunakan. Harga diambil real-time dari Indodax sebagai acuan belajar.</div>
+  </div>
+
+  <!-- ═══════════ PAGE: PORTOFOLIO ═══════════ -->
+  <div class="page" id="pagePorto">
+    <div class="porto-summary">
+      <div class="porto-main">
+        <div class="porto-title">Total Saldo Simulasi</div>
+        <div class="porto-total" id="portoTotal">Rp0</div>
+        <div class="porto-pnl" id="portoPnl"></div>
+      </div>
+      <div class="porto-mc">
+        <div class="porto-mc-label">Modal Awal</div>
+        <div class="porto-mc-val" id="portoModal">—</div>
+      </div>
+      <div class="porto-mc">
+        <div class="porto-mc-label">Saldo Kas</div>
+        <div class="porto-mc-val" id="portoKas">—</div>
+      </div>
+    </div>
+
+    <div class="card" id="openPosCard">
+      <div class="card-head"><span>Posisi Terbuka</span><span id="openPosCount" class="card-head-ts">0 posisi</span></div>
+      <div id="openPosList"><div class="no-pos"><div class="no-pos-icon">📭</div>Belum ada posisi terbuka.<br><span style="font-size:11px">Beli koin di halaman Sinyal.</span></div></div>
+    </div>
+
+    <div style="margin-bottom:10px">
+      <button onclick="resetPorto()" style="width:100%;background:transparent;border:1px solid var(--bdr2);color:var(--tx3);padding:10px;border-radius:var(--r);font-family:var(--sans);font-size:12px;cursor:pointer">🔄 Reset Portofolio</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ PAGE: RIWAYAT ═══════════ -->
+  <div class="page" id="pageHistory">
+    <div class="card">
+      <div class="card-head"><span>Riwayat Transaksi</span><span id="historyCount" class="card-head-ts">0 transaksi</span></div>
+      <div id="historyList"><div class="no-pos"><div class="no-pos-icon">📋</div>Belum ada riwayat.<br><span style="font-size:11px">Lakukan simulasi beli & jual dulu.</span></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MODAL BUY ── -->
+<div class="modal-overlay" id="modalBuy">
+  <div class="modal">
+    <div class="modal-title" id="modalBuyTitle">Beli Simulasi</div>
+    <div class="modal-sub" id="modalBuySub">Masukkan jumlah IDR yang ingin diinvestasikan</div>
+    <div class="modal-input-label">Jumlah IDR</div>
+    <input class="modal-input" type="number" id="buyAmount" placeholder="Contoh: 100000" inputmode="numeric">
+    <div class="modal-balance" id="modalBuyBalance"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('modalBuy')">Batal</button>
+      <button class="modal-confirm" onclick="confirmBuy()">✅ Beli Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL SELL ── -->
+<div class="modal-overlay" id="modalSell">
+  <div class="modal">
+    <div class="modal-title" id="modalSellTitle">Jual Simulasi</div>
+    <div class="modal-sub" id="modalSellSub"></div>
+    <div id="sellPositionList"></div>
+    <div class="modal-btns" style="margin-top:12px">
+      <button class="modal-cancel" onclick="closeModal('modalSell')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════
+   CONFIG
+══════════════════════════════════ */
+const PAIRS = [
+  {id:'btcidr',label:'BTC'},{id:'ethidr',label:'ETH'},
+  {id:'solidr',label:'SOL'},{id:'xrpidr',label:'XRP'},
+  {id:'bnbidr',label:'BNB'},{id:'dogeidr',label:'DOGE'},
+  {id:'adaidr',label:'ADA'},{id:'ltcidr',label:'LTC'},
+];
+const PROXIES = [
+  u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+  u=>`https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u=>`https://proxy.cors.sh/${u}`,
+];
+const AUTO_SEC=60;
+const MODAL_IDR=10_000_000; // Modal awal simulasi 10 juta
+
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+let activePair='btcidr', autoOn=false, autoTimer=null, cdwn=AUTO_SEC, logN=0;
+let currentPrice=0, currentLabel='', currentSig=null;
+
+/* PORTOFOLIO STATE */
+let porto = loadPorto();
+
+function loadPorto() {
+  try {
+    const s = localStorage.getItem('indodax_sim');
+    if (s) return JSON.parse(s);
+  } catch(e){}
+  return { modal: MODAL_IDR, kas: MODAL_IDR, positions: [], history: [] };
+}
+function savePorto() {
+  try { localStorage.setItem('indodax_sim', JSON.stringify(porto)); } catch(e){}
+}
+
+/* ══════════════════════════════════
+   FORMAT HELPERS
+══════════════════════════════════ */
+const idr=n=>{n=Math.round(n);if(n>=1e12)return'Rp'+(n/1e12).toFixed(2)+'T';if(n>=1e9)return'Rp'+(n/1e9).toFixed(2)+'M';if(n>=1e6)return'Rp'+(n/1e6).toFixed(2)+'Jt';if(n>=1e3)return'Rp'+n.toLocaleString('id');return'Rp'+n.toFixed(0)};
+const idrS=n=>{n=Math.round(n);if(n>=1e9)return(n/1e9).toFixed(1)+'M';if(n>=1e6)return(n/1e6).toFixed(1)+'Jt';if(n>=1e3)return(n/1e3).toFixed(0)+'K';return n.toFixed(0)};
+const ts=()=>new Date().toLocaleTimeString('id',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const dateStr=()=>new Date().toLocaleString('id',{dateStyle:'short',timeStyle:'short'});
+const pctStr=(n,dec=2)=>(n>=0?'+':'')+n.toFixed(dec)+'%';
+
+/* ══════════════════════════════════
+   LOG
+══════════════════════════════════ */
+function log(msg,type=''){
+  logN++;
+  const box=document.getElementById('logBox');
+  const d=document.createElement('div');
+  d.className='log-line '+type;
+  d.innerHTML=`<span class="log-ts">[${ts()}]</span>${msg}`;
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+  document.getElementById('logCount').textContent=logN+' entri';
+  if(box.children.length>80) box.removeChild(box.firstChild);
+}
+
+/* ══════════════════════════════════
+   TOAST
+══════════════════════════════════ */
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/* ══════════════════════════════════
+   PROXY FETCH
+══════════════════════════════════ */
+async function proxyFetch(url){
+  let lastErr=null;
+  for(let i=0;i<PROXIES.length;i++){
+    try{
+      log(`Proxy ${i+1}/${PROXIES.length}...`);
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),9000);
+      const res=await fetch(PROXIES[i](url),{signal:ctrl.signal});
+      clearTimeout(timer);
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const txt=await res.text();
+      if(!txt||txt.length<5) throw new Error('Respons kosong');
+      log(`Proxy ${i+1} OK ✓`,'ok');
+      return JSON.parse(txt);
+    }catch(e){lastErr=e;log(`Proxy ${i+1} gagal: ${e.message}`,'err');}
+  }
+  throw new Error('Semua proxy gagal. '+lastErr?.message);
+}
+
+/* ══════════════════════════════════
+   INDICATORS
+══════════════════════════════════ */
+function calcRSI(p,period=14){if(p.length<period+1)return 50;let g=0,l=0;for(let i=p.length-period;i<p.length;i++){const d=p[i]-p[i-1];if(d>0)g+=d;else l+=Math.abs(d);}const ag=g/period,al=l/period;return al===0?100:Math.round(100-100/(1+ag/al));}
+function calcMA(p,n){if(p.length<n)return p[p.length-1];return p.slice(-n).reduce((a,b)=>a+b,0)/n;}
+function ema(arr,span){const k=2/(span+1);let e=arr[0];for(let i=1;i<arr.length;i++)e=arr[i]*k+e*(1-k);return e;}
+function calcMACD(p){if(p.length<26)return[0,0,0];const line=p.map((_,i)=>{const s=p.slice(0,i+1);return ema(s,12)-ema(s,26);});const sig=ema(line,9),last=line[line.length-1];return[last,sig,last-sig];}
+function calcBB(p,n=20){if(p.length<n){const v=p[p.length-1];return[v*1.03,v,v*0.97];}const sl=p.slice(-n),m=sl.reduce((a,b)=>a+b,0)/n;const std=Math.sqrt(sl.reduce((a,b)=>a+(b-m)**2,0)/n);return[m+2*std,m,m-2*std];}
+
+function genSignal(prices,price){
+  const rsi=calcRSI(prices),ma7=calcMA(prices,7),ma25=calcMA(prices,25);
+  const [macd,macdSig,macdH]=calcMACD(prices),[bbu,,bbl]=calcBB(prices);
+  let buy=0,sell=0,reasons=[];
+  if(rsi<35){buy+=2;reasons.push({t:'RSI '+rsi+' — oversold (potensi naik)',c:'pos'});}
+  else if(rsi>65){sell+=2;reasons.push({t:'RSI '+rsi+' — overbought (potensi koreksi)',c:'neg'});}
+  else{reasons.push({t:'RSI '+rsi+' — zona netral',c:'neu'});}
+  if(ma7>ma25){buy+=1;reasons.push({t:'MA7 > MA25 — tren bullish',c:'pos'});}
+  else{sell+=1;reasons.push({t:'MA7 < MA25 — tren bearish',c:'neg'});}
+  if(macdH>0){buy+=1;reasons.push({t:'MACD histogram positif — momentum naik',c:'pos'});}
+  else{sell+=1;reasons.push({t:'MACD histogram negatif — momentum turun',c:'neg'});}
+  if(price<=bbl*1.01){buy+=1;reasons.push({t:'Harga dekat BB Lower — potensi pantulan',c:'pos'});}
+  else if(price>=bbu*0.99){sell+=1;reasons.push({t:'Harga dekat BB Upper — potensi koreksi',c:'neg'});}
+  const total=buy+sell||1;
+  let signal,conf,rc,nc,bc;
+  if(buy>sell){signal='BUY';conf=Math.round(buy/total*100);rc='buy';nc='buy';bc='#00c87a';}
+  else if(sell>buy){signal='SELL';conf=Math.round(sell/total*100);rc='sell';nc='sell';bc='#ff4b6e';}
+  else{signal='HOLD';conf=50;rc='hold';nc='hold';bc='#ffb547';}
+  return{signal,conf,rc,nc,bc,rsi,ma7,ma25,macd,macdSig,macdH,bbu,bbl,
+    tp:signal==='BUY'?price*1.05:signal==='SELL'?price*0.95:null,
+    sl:signal==='BUY'?price*0.97:signal==='SELL'?price*1.03:null,reasons};
+}
+
+/* ══════════════════════════════════
+   DRAW CHART
+══════════════════════════════════ */
+function drawChart(prices){
+  const canvas=document.getElementById('priceChart');
+  if(!canvas||prices.length<2)return;
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.parentElement.clientWidth,H=canvas.parentElement.clientHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const mn=Math.min(...prices),mx=Math.max(...prices),rng=mx-mn||1;
+  const pad={t:18,b:20,l:48,r:10};
+  const cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  const x=i=>pad.l+(i/(prices.length-1))*cw;
+  const y=v=>pad.t+ch-((v-mn)/rng)*ch;
+  const isUp=prices[prices.length-1]>=prices[0];
+  const lc=isUp?'#00c87a':'#ff4b6e';
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  for(let i=0;i<=3;i++){const gy=pad.t+(ch/3)*i;ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(W-pad.r,gy);ctx.stroke();ctx.fillStyle='rgba(255,255,255,0.2)';ctx.font='8px Space Mono,monospace';ctx.textAlign='right';ctx.fillText(idrS(mx-(rng/3)*i),pad.l-4,gy+3);}
+  const ma7=prices.map((_,i)=>{const s=prices.slice(Math.max(0,i-6),i+1);return s.reduce((a,b)=>a+b,0)/s.length;});
+  ctx.beginPath();ma7.forEach((v,i)=>i===0?ctx.moveTo(x(i),y(v)):ctx.lineTo(x(i),y(v)));ctx.strokeStyle='rgba(77,159,255,0.5)';ctx.lineWidth=1;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x(0),y(prices[0]));prices.forEach((v,i)=>ctx.lineTo(x(i),y(v)));ctx.lineTo(x(prices.length-1),pad.t+ch);ctx.lineTo(x(0),pad.t+ch);ctx.closePath();ctx.fillStyle=isUp?'rgba(0,200,122,0.08)':'rgba(255,75,110,0.08)';ctx.fill();
+  ctx.beginPath();prices.forEach((v,i)=>i===0?ctx.moveTo(x(i),y(v)):ctx.lineTo(x(i),y(v)));ctx.strokeStyle=lc;ctx.lineWidth=1.5;ctx.stroke();
+  const lx=x(prices.length-1),ly=y(prices[prices.length-1]);
+  ctx.beginPath();ctx.arc(lx,ly,4,0,Math.PI*2);ctx.fillStyle=lc;ctx.fill();ctx.strokeStyle='#0d0f14';ctx.lineWidth=1.5;ctx.stroke();
+}
+
+/* ══════════════════════════════════
+   RENDER SIGNAL UI
+══════════════════════════════════ */
+function renderMetrics(tk,chgPct,spread){
+  const price=parseFloat(tk.last);
+  document.getElementById('mHarga').textContent=idr(price);
+  document.getElementById('mHarga').style.color=chgPct>=0?'var(--green)':'var(--red)';
+  document.getElementById('mHargaSub').innerHTML=`<span style="color:${chgPct>=0?'var(--green)':'var(--red)'}">${chgPct>=0?'▲':'▼'} ${Math.abs(chgPct).toFixed(2)}%</span>`;
+  document.getElementById('mHigh').textContent=idr(parseFloat(tk.high));
+  document.getElementById('mLow').textContent=idr(parseFloat(tk.low));
+  document.getElementById('mSpread').textContent=spread.toFixed(3)+'%';
+  document.getElementById('mSpread').style.color=spread<0.1?'var(--green)':spread<0.3?'var(--amber)':'var(--red)';
+}
+
+function renderSignal(s,label,price){
+  document.getElementById('sigRing').className='sig-ring '+s.rc;
+  document.getElementById('sigName').textContent=s.signal;
+  document.getElementById('sigName').className='sig-name '+s.nc;
+  document.getElementById('sigConf').textContent=s.conf+'%';
+  document.getElementById('confBar').style.width=s.conf+'%';
+  document.getElementById('confBar').style.background=s.bc;
+  document.getElementById('sigTime').textContent=dateStr();
+  const tc=s.signal==='BUY'?'var(--green)':s.signal==='SELL'?'var(--red)':'var(--tx3)';
+  const sc=s.signal==='BUY'?'var(--red)':s.signal==='SELL'?'var(--green)':'var(--tx3)';
+  document.getElementById('sigRows').innerHTML=[
+    ['Pair',label+'/IDR'],['Harga',idr(price)],
+    ['Sinyal',`<span style="color:${s.bc};font-weight:700">${s.signal}</span>`],
+    ['TP',s.tp?`<span style="color:${tc}">${idr(s.tp)}</span>`:'—'],
+    ['SL',s.sl?`<span style="color:${sc}">${idr(s.sl)}</span>`:'—'],
+  ].map(([k,v])=>`<div class="sig-row"><span class="sig-row-k">${k}</span><span class="sig-row-v">${v}</span></div>`).join('');
+  /* Aktifkan tombol buy/sell */
+  document.getElementById('btnBuy').disabled=false;
+  document.getElementById('btnSell').disabled=porto.positions.filter(p=>p.pair===activePair&&p.status==='open').length===0;
+}
+
+function renderInds(s,price){
+  const ri=document.getElementById('iRsi');ri.textContent=s.rsi;ri.style.color=s.rsi<35?'var(--green)':s.rsi>65?'var(--red)':'var(--amber)';
+  document.getElementById('iRsiS').textContent=s.rsi<30?'Oversold':s.rsi>70?'Overbought':s.rsi<45?'Lemah':'Kuat';
+  document.getElementById('rsiBar').style.width=s.rsi+'%';document.getElementById('rsiBar').style.background=s.rsi<35?'var(--green)':s.rsi>65?'var(--red)':'var(--amber)';
+  document.getElementById('iMa7').textContent=idrS(s.ma7);document.getElementById('iMa7S').textContent=s.ma7>price?'↑ di atas':'↓ di bawah';document.getElementById('iMa7S').style.color=s.ma7>price?'var(--green)':'var(--red)';
+  document.getElementById('iMa25').textContent=idrS(s.ma25);document.getElementById('iMa25S').textContent=s.ma25>price?'↑ di atas':'↓ di bawah';document.getElementById('iMa25S').style.color=s.ma25>price?'var(--green)':'var(--red)';
+  document.getElementById('iMacd').textContent=(s.macd>=0?'+':'')+s.macd.toFixed(4);document.getElementById('iMacd').style.color=s.macd>0?'var(--green)':'var(--red)';document.getElementById('iMacdS').textContent=s.macdH>0?'Bullish':'Bearish';
+  document.getElementById('iBbu').textContent=idrS(s.bbu);document.getElementById('iBbl').textContent=idrS(s.bbl);
+}
+
+function renderReasons(reasons){
+  document.getElementById('reasonsList').innerHTML=reasons.map(r=>`<div class="reason-item ${r.c}"><span class="reason-icon">${r.c==='pos'?'▲':r.c==='neg'?'▼':'●'}</span><span>${r.t}</span></div>`).join('');
+}
+
+/* ══════════════════════════════════
+   MAIN LOAD
+══════════════════════════════════ */
+async function loadData(){
+  const btn=document.getElementById('refBtn'),icon=document.getElementById('refIcon');
+  btn.disabled=true;icon.classList.add('spin');
+  document.getElementById('liveDot').className='dot';
+  document.getElementById('statusText').textContent='Loading...';
+  document.getElementById('errBanner').classList.remove('show');
+  const pair=PAIRS.find(p=>p.id===activePair);
+  const label=pair?.label||activePair.replace('idr','').toUpperCase();
+  log(`Mengambil data ${label}/IDR...`);
+  try{
+    const BASE='https://indodax.com/api/';
+    const[tData,trData]=await Promise.all([proxyFetch(BASE+'ticker/'+activePair),proxyFetch(BASE+'trades/'+activePair)]);
+    if(!tData?.ticker) throw new Error('Format data tidak valid');
+    const tk=tData.ticker;
+    currentPrice=parseFloat(tk.last);
+    currentLabel=label;
+    const bid=parseFloat(tk.buy),ask=parseFloat(tk.sell);
+    const spread=((ask-bid)/bid*100),chgPct=((currentPrice-bid)/bid*100);
+    const prices=(Array.isArray(trData)?trData:[]).slice(-60).map(t=>parseFloat(t.price)).filter(p=>!isNaN(p)&&p>0);
+    if(prices.length<10) throw new Error('Data trades terlalu sedikit ('+prices.length+')');
+    log(prices.length+' trades dimuat. Harga: '+idr(currentPrice),'ok');
+    renderMetrics(tk,chgPct,spread);
+    currentSig=genSignal(prices,currentPrice);
+    renderSignal(currentSig,label,currentPrice);
+    renderInds(currentSig,currentPrice);
+    renderReasons(currentSig.reasons);
+    drawChart(prices);
+    document.getElementById('chartInfo').textContent=prices.length+' pts';
+    document.getElementById('liveDot').className='dot live';
+    document.getElementById('statusText').textContent=currentSig.signal+' — '+label;
+    document.getElementById('lastUpdate').textContent='Update: '+ts();
+    log(`Sinyal: ${currentSig.signal} (${currentSig.conf}%) | TP:${currentSig.tp?idr(currentSig.tp):'—'} SL:${currentSig.sl?idr(currentSig.sl):'—'}`,'sig');
+    /* Update harga posisi terbuka */
+    updateOpenPositionPrices();
+  }catch(e){
+    log('ERROR: '+e.message,'err');
+    document.getElementById('statusText').textContent='Error';
+    const banner=document.getElementById('errBanner');
+    banner.innerHTML=`❌ <strong>Gagal mengambil data.</strong><br>${e.message}<br><br>• Cek koneksi internet<br>• Coba ganti WiFi/data<br>• Coba beberapa menit lagi`;
+    banner.classList.add('show');
+  }
+  btn.disabled=false;icon.classList.remove('spin');
+}
+
+/* ══════════════════════════════════
+   SIMULASI: BUY
+══════════════════════════════════ */
+function openBuyModal(){
+  if(!currentPrice){showToast('⚠️ Refresh data dulu');return;}
+  document.getElementById('modalBuyTitle').textContent=`Beli ${currentLabel} (Simulasi)`;
+  document.getElementById('modalBuySub').textContent=`Harga saat ini: ${idr(currentPrice)}/koin`;
+  document.getElementById('modalBuyBalance').textContent=`Saldo kas tersedia: ${idr(porto.kas)}`;
+  document.getElementById('buyAmount').value='';
+  document.getElementById('modalBuy').classList.add('show');
+}
+
+function confirmBuy(){
+  const amt=parseFloat(document.getElementById('buyAmount').value);
+  if(!amt||amt<1000){showToast('⚠️ Minimal Rp1.000');return;}
+  if(amt>porto.kas){showToast('⚠️ Saldo kas tidak cukup');return;}
+  const koin=amt/currentPrice;
+  const position={
+    id: Date.now(),
+    pair: activePair,
+    label: currentLabel,
+    buyPrice: currentPrice,
+    currentPrice: currentPrice,
+    amount: amt,
+    koin: koin,
+    tp: currentPrice*1.05,
+    sl: currentPrice*0.97,
+    status: 'open',
+    buyDate: dateStr(),
+    signal: currentSig?.signal||'—',
+    signalConf: currentSig?.conf||0,
+  };
+  porto.kas -= amt;
+  porto.positions.push(position);
+  porto.history.push({type:'BUY',label:currentLabel,pair:activePair,price:currentPrice,amount:amt,koin,date:dateStr()});
+  savePorto();
+  closeModal('modalBuy');
+  renderPorto();
+  document.getElementById('btnSell').disabled=false;
+  showToast(`✅ Beli ${currentLabel} ${idr(amt)} berhasil!`);
+  log(`[BELI] ${currentLabel} senilai ${idr(amt)} @ ${idr(currentPrice)} | ${koin.toFixed(8)} koin`,'ok');
+}
+
+/* ══════════════════════════════════
+   SIMULASI: SELL
+══════════════════════════════════ */
+function openSellModal(){
+  if(!currentPrice){showToast('⚠️ Refresh data dulu');return;}
+  const openPos=porto.positions.filter(p=>p.pair===activePair&&p.status==='open');
+  if(openPos.length===0){showToast('⚠️ Tidak ada posisi terbuka untuk '+currentLabel);return;}
+  document.getElementById('modalSellTitle').textContent=`Jual ${currentLabel} (Simulasi)`;
+  document.getElementById('modalSellSub').textContent=`Harga saat ini: ${idr(currentPrice)}/koin`;
+  document.getElementById('sellPositionList').innerHTML=openPos.map(p=>{
+    const val=p.koin*currentPrice;
+    const pnl=val-p.amount;
+    const pnlPct=(pnl/p.amount)*100;
+    const isProfit=pnl>=0;
+    return`<div style="background:var(--bg3);border-radius:var(--r);padding:12px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:12px;color:var(--tx2)">Beli: ${idr(p.amount)} @ ${idr(p.buyPrice)}</span>
+        <span style="font-size:12px;font-weight:600;color:${isProfit?'var(--green)':'var(--red)'}">${isProfit?'+':''}${idr(pnl)} (${pnlPct.toFixed(1)}%)</span>
+      </div>
+      <div style="font-size:11px;color:var(--tx3);margin-bottom:8px">Nilai sekarang: ${idr(val)} · ${p.koin.toFixed(6)} koin</div>
+      <button onclick="confirmSell(${p.id})" style="width:100%;background:${isProfit?'var(--green-bg)':'var(--red-bg)'};border:1.5px solid ${isProfit?'var(--green)':'var(--red)'};color:${isProfit?'var(--green)':'var(--red)'};padding:9px;border-radius:var(--r);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer">
+        ${isProfit?'💰 Jual & Ambil Untung':'🛑 Jual (Rugi '+idr(Math.abs(pnl))+')'}</button>
+    </div>`;
+  }).join('');
+  document.getElementById('modalSell').classList.add('show');
+}
+
+function confirmSell(posId){
+  const pos=porto.positions.find(p=>p.id===posId);
+  if(!pos) return;
+  const val=pos.koin*currentPrice;
+  const pnl=val-pos.amount;
+  const pnlPct=(pnl/pos.amount)*100;
+  pos.status=pnl>=0?'profit':'loss';
+  pos.sellPrice=currentPrice;
+  pos.sellDate=dateStr();
+  pos.finalPnl=pnl;
+  pos.finalPnlPct=pnlPct;
+  porto.kas+=val;
+  porto.history.push({type:'SELL',label:pos.label,pair:pos.pair,price:currentPrice,amount:val,koin:pos.koin,pnl,pnlPct,date:dateStr()});
+  savePorto();
+  closeModal('modalSell');
+  renderPorto();
+  const msg=pnl>=0?`💰 Untung ${idr(pnl)} (${pnlPct.toFixed(1)}%)!`:`😔 Rugi ${idr(Math.abs(pnl))} (${pnlPct.toFixed(1)}%)`;
+  showToast(msg);
+  log(`[JUAL] ${pos.label} @ ${idr(currentPrice)} | PnL: ${idr(pnl)} (${pnlPct.toFixed(1)}%)`,pnl>=0?'ok':'err');
+  const openRemain=porto.positions.filter(p=>p.pair===activePair&&p.status==='open').length;
+  document.getElementById('btnSell').disabled=openRemain===0;
+}
+
+/* ══════════════════════════════════
+   UPDATE HARGA POSISI REAL-TIME
+══════════════════════════════════ */
+function updateOpenPositionPrices(){
+  let updated=false;
+  porto.positions.forEach(p=>{
+    if(p.pair===activePair&&p.status==='open'){
+      p.currentPrice=currentPrice; updated=true;
+    }
+  });
+  if(updated){savePorto();renderPorto();}
+}
+
+/* ══════════════════════════════════
+   RENDER PORTOFOLIO
+══════════════════════════════════ */
+function renderPorto(){
+  /* Hitung total nilai */
+  const openPositions=porto.positions.filter(p=>p.status==='open');
+  const nilaiKoin=openPositions.reduce((sum,p)=>sum+(p.koin*(p.currentPrice||p.buyPrice)),0);
+  const total=porto.kas+nilaiKoin;
+  const pnlTotal=total-porto.modal;
+  const pnlPct=(pnlTotal/porto.modal)*100;
+
+  document.getElementById('portoTotal').textContent=idr(total);
+  document.getElementById('portoTotal').style.color=pnlTotal>=0?'var(--green)':pnlTotal<0?'var(--red)':'var(--tx)';
+  document.getElementById('portoPnl').innerHTML=`<span style="color:${pnlTotal>=0?'var(--green)':'var(--red)'}">${pnlTotal>=0?'▲':'▼'} ${idr(Math.abs(pnlTotal))} (${pnlPct.toFixed(2)}%)</span> dari modal awal`;
+  document.getElementById('portoModal').textContent=idr(porto.modal);
+  document.getElementById('portoKas').textContent=idr(porto.kas);
+  document.getElementById('openPosCount').textContent=openPositions.length+' posisi';
+
+  /* Render posisi terbuka */
+  if(openPositions.length===0){
+    document.getElementById('openPosList').innerHTML=`<div class="no-pos"><div class="no-pos-icon">📭</div>Belum ada posisi terbuka.<br><span style="font-size:11px">Beli koin di halaman Sinyal.</span></div>`;
+  } else {
+    document.getElementById('openPosList').innerHTML=openPositions.map(p=>{
+      const curVal=p.koin*(p.currentPrice||p.buyPrice);
+      const pnl=curVal-p.amount;
+      const pnlPct=(pnl/p.amount)*100;
+      const isProfit=pnl>=0;
+      const pnlBarW=Math.min(Math.abs(pnlPct)*5,100);
+      /* Rekomendasi jual */
+      const shouldSell=p.currentPrice>=p.tp||p.currentPrice<=p.sl;
+      const sellMsg=p.currentPrice>=p.tp?`🎯 Harga sudah mencapai Target Profit! Pertimbangkan jual sekarang.`:p.currentPrice<=p.sl?`🛑 Harga menyentuh Stop Loss. Pertimbangkan jual untuk batasi kerugian.`:'';
+      return`<div class="position-card">
+        <div class="pos-top">
+          <div>
+            <div class="pos-coin">${p.label}/IDR</div>
+            <div class="pos-date">Beli ${p.buyDate}</div>
+          </div>
+          <span class="pos-badge ${p.status==='open'?(isProfit?'profit':'open'):'closed'}">${isProfit?'▲ '+pnlPct.toFixed(1)+'%':'▼ '+pnlPct.toFixed(1)+'%'}</span>
+        </div>
+        <div class="pos-grid">
+          <div class="pos-item"><div class="pos-item-label">Harga Beli</div><div class="pos-item-val">${idrS(p.buyPrice)}</div></div>
+          <div class="pos-item"><div class="pos-item-label">Harga Kini</div><div class="pos-item-val" style="color:${isProfit?'var(--green)':'var(--red)'}">${idrS(p.currentPrice||p.buyPrice)}</div></div>
+          <div class="pos-item"><div class="pos-item-label">Modal</div><div class="pos-item-val">${idrS(p.amount)}</div></div>
+          <div class="pos-item"><div class="pos-item-label">Nilai Kini</div><div class="pos-item-val" style="color:${isProfit?'var(--green)':'var(--red)'}">${idrS(curVal)}</div></div>
+          <div class="pos-item"><div class="pos-item-label">Target Profit</div><div class="pos-item-val" style="color:var(--green)">${idrS(p.tp)}</div></div>
+          <div class="pos-item"><div class="pos-item-label">Stop Loss</div><div class="pos-item-val" style="color:var(--red)">${idrS(p.sl)}</div></div>
+        </div>
+        <div class="pos-pnl-bar"><div class="pos-pnl-fill" style="width:${pnlBarW}%;background:${isProfit?'var(--green)':'var(--red)'}"></div></div>
+        <div style="font-size:12px;color:${isProfit?'var(--green)':'var(--red)'};margin-bottom:8px;font-family:var(--mono)">P&L: ${isProfit?'+':''}${idr(pnl)} (${pnlPct.toFixed(2)}%)</div>
+        ${shouldSell?`<div style="background:${p.currentPrice>=p.tp?'var(--green-bg)':'var(--red-bg)'};border:1px solid ${p.currentPrice>=p.tp?'var(--green)':'var(--red)'};border-radius:var(--r);padding:8px 10px;margin-bottom:8px;font-size:11px;color:${p.currentPrice>=p.tp?'var(--green)':'var(--red)'};line-height:1.6">${sellMsg}</div>`:''}
+        <button class="btn-close-pos" onclick="quickSell(${p.id})">Jual Posisi Ini</button>
+      </div>`;
+    }).join('');
+  }
+
+  /* Render riwayat */
+  renderHistory();
+}
+
+function quickSell(posId){
+  if(!currentPrice||currentPrice===0){showToast('⚠️ Refresh data dulu untuk harga terkini');return;}
+  confirmSell(posId);
+}
+
+/* ══════════════════════════════════
+   RENDER RIWAYAT
+══════════════════════════════════ */
+function renderHistory(){
+  const hist=[...porto.history].reverse();
+  document.getElementById('historyCount').textContent=hist.length+' transaksi';
+  if(hist.length===0){
+    document.getElementById('historyList').innerHTML=`<div class="no-pos"><div class="no-pos-icon">📋</div>Belum ada riwayat.</div>`;
+    return;
+  }
+  document.getElementById('historyList').innerHTML=hist.map(h=>`
+    <div class="history-item">
+      <div class="history-left">
+        <div class="h-coin"><span style="color:${h.type==='BUY'?'var(--green)':'var(--red)'}">${h.type}</span> ${h.label}</div>
+        <div class="h-date">${h.date}</div>
+      </div>
+      <div class="history-right">
+        <div class="h-pnl" style="color:${h.pnl!=null?(h.pnl>=0?'var(--green)':'var(--red)'):'var(--tx)'}">${h.pnl!=null?(h.pnl>=0?'+':'')+idr(h.pnl):'−'+idr(h.amount)}</div>
+        <div class="h-detail">${idr(h.price)}/koin</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════
+   RESET
+══════════════════════════════════ */
+function resetPorto(){
+  if(!confirm('Reset semua data simulasi? Tidak bisa dikembalikan.')) return;
+  porto={modal:MODAL_IDR,kas:MODAL_IDR,positions:[],history:[]};
+  savePorto();renderPorto();
+  showToast('🔄 Portofolio direset. Modal: '+idr(MODAL_IDR));
+}
+
+/* ══════════════════════════════════
+   NAVIGASI PAGE
+══════════════════════════════════ */
+function switchPage(page){
+  ['signal','porto','history'].forEach(p=>{
+    document.getElementById('page'+p.charAt(0).toUpperCase()+p.slice(1)).classList.toggle('active',p===page);
+    document.getElementById('nav'+p.charAt(0).toUpperCase()+p.slice(1)).classList.toggle('active',p===page);
+  });
+  if(page==='porto'||page==='history') renderPorto();
+}
+
+/* ══════════════════════════════════
+   MODAL HELPERS
+══════════════════════════════════ */
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+
+/* ══════════════════════════════════
+   PAIR TABS
+══════════════════════════════════ */
+function buildTabs(){
+  document.getElementById('pairTabs').innerHTML=PAIRS.map(p=>`<div class="ptab${p.id===activePair?' active':''}" onclick="selectPair('${p.id}')">${p.label}</div>`).join('');
+}
+function selectPair(id){activePair=id;buildTabs();loadData();}
+
+/* ══════════════════════════════════
+   AUTO REFRESH
+══════════════════════════════════ */
+function toggleAuto(){
+  autoOn=!autoOn;
+  document.getElementById('autoToggle').classList.toggle('on',autoOn);
+  if(autoOn){cdwn=AUTO_SEC;startCdwn();log('Auto-refresh aktif ('+AUTO_SEC+'s).');}
+  else{clearInterval(autoTimer);document.getElementById('cdwn').textContent='';log('Auto-refresh off.');}
+}
+function startCdwn(){
+  clearInterval(autoTimer);
+  autoTimer=setInterval(()=>{cdwn--;document.getElementById('cdwn').textContent=cdwn+'s';if(cdwn<=0){cdwn=AUTO_SEC;loadData();}},1000);
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+buildTabs();
+renderPorto();
+loadData();
+</script>
+</body>
+</html>
